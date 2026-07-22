@@ -1,0 +1,108 @@
+/* Shakuntala M K (25036A)
+project of Stegnography
+Steganography is the technique of hiding secret information inside,
+ another normal-looking file or message, so that no one can even suspect that a secret exists. */
+
+
+#include <stdio.h>
+#include "encode.h"
+#include "decode.h"
+#include "types.h"
+
+OperationType check_operation_type(char *);
+
+int main(int argc, char *argv[])
+{
+    //step1 -> check_operation_type(argv[1])
+    OperationType op_type = check_operation_type(argv[1]);
+    //step2 -> check the return value == e_encode
+            //declare structure variable EncodeInfo encInfo
+    if(op_type == e_encode)
+    {
+        if(argc<4)
+            return e_failure;
+        EncodeInfo encInfo;
+        if(read_and_validate_encode_args(argv,&encInfo)==e_success)
+        {
+            printf("Read and validate encoded sucessfully\n");
+        }
+        else
+        {
+            printf("Read and validate is not encoded\n");
+            return e_failure;
+        }
+        if(do_encoding(&encInfo)==e_success)
+        {
+            printf("Do encode get sucessfully\n");
+            return e_success;
+        }
+        else
+        {
+            printf("Do encode Encoded failed\n");
+            return e_failure;
+        }
+    }
+            //--> read_and_validate_encode_args(pass command line arg, &encInfo) == e_success or e_failure
+            // e_failure -> print error msg and stop the program
+            // e_success -> next step.
+        // call do_encoding(&encInfo);
+            //e_failure -> print error msg and stop the program
+
+
+    //step3 -> return value == e_decode
+            // --
+    else if(op_type == e_decode)
+    {
+        if(argc<3)
+            return e_failure;
+        DecodeInfo decInfo;
+        if(read_and_validate_decode_args(argv,&decInfo)==e_success)
+        {
+            printf("Read and validate decoded sucessfully\n");
+        }
+        else
+        {
+            printf("Read and validate is not decoded\n");
+            return e_failure;
+        }
+        if(do_decoding(&decInfo)==e_success)
+        {
+            printf("Do decode get sucessfully\n");
+            return e_success;
+        }
+        else
+        {
+            printf("Do Decode decoded failed\n");
+            return e_failure;
+        }
+    }
+    //step3 -> return value == e_unsupported
+            // --> print invalid arg
+            // -e -> encode
+            // -d  -> decode
+    else
+    {
+        printf("Invalid argument\n");
+        return e_unsupported;
+    }
+}
+
+OperationType check_operation_type(char *symbol)
+{
+    //step1 -> check it is -e or -d 
+    // if it is -e return e_encode
+    // else if it is -d rteun e_decode
+    // else return e_unsuported
+    if(strcmp(symbol,"-e")==0)
+    {
+        return e_encode;
+    }
+    else if(strcmp(symbol,"-d")==0)
+    {
+        return e_decode;
+    }
+    else
+    {
+        return e_unsupported;
+    }
+}
